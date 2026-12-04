@@ -1,0 +1,9 @@
+# One-click deploy on Render (render.com): New + > Blueprint > pick this repo.
+services:
+  - type: web
+    name: throwback-server
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One worker: the player store is a single JSON file guarded by a lock.
+    startCommand: gunicorn server:app --workers 1 --bind 0.0.0.0:$PORT
