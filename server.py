@@ -60,8 +60,20 @@ def handle_action(f):
     with _lock:
         db = load_db()
 
-        # version gates: "no" means "your version is fine, let the player in"
-        if act in ("check_version", "check_shop_version"):
+        # Version gate. The client stores the result in a bool literally named
+        # `currentVersionIsSupported`: it sets it FALSE only when the reply is
+        # exactly the string "no" (`www.text.Equals("no")`), and TRUE for any
+        # other reply. When it is FALSE the game refuses to launch multiplayer
+        # and shows the "NEW VERSION AVAILABLE — UPDATE RIGHT NOW!" banner on
+        # Battle. So "no" means "your version is NOT supported" — the opposite
+        # of what you'd guess. Reply with anything else to mark the client
+        # supported and unlock Battle. ("yes" is fine; the client only tests
+        # for equality with "no" and never parses this string further.)
+        if act == "check_version":
+            return text("yes")
+        # The shop's own version check: leave it saying "no update" (the menu
+        # and shop already work with this); it does not gate multiplayer.
+        if act == "check_shop_version":
             return text("no")
 
         if act == "create_player":
